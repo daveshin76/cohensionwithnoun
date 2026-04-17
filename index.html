@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>담화 결속 장치 완전 정리 v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;600;700&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;700;800;900&display=swap');
+:root{
+  --bg:#080f0d;--s1:#0d1f1a;--s2:#112920;--s3:#163624;
+  --bd:#1e4a38;--bd2:#2a6854;
+  --g:#3dffb0;--b:#5bc8ff;--r:#ff6b8a;--y:#ffd94d;--p:#b87aff;--o:#ff9f4a;--teal:#38ffe8;--pink:#ff7eb3;
+  --t:#cce8dc;--m:#5e9980;--w:#e8f9f2;
+  --g-dim:rgba(61,255,176,.14);--b-dim:rgba(91,200,255,.14);--r-dim:rgba(255,107,138,.14);
+  --y-dim:rgba(255,217,77,.14);--p-dim:rgba(184,122,255,.14);--o-dim:rgba(255,159,74,.14);
+  --teal-dim:rgba(56,255,232,.14);--pink-dim:rgba(255,126,179,.14);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--t);font-family:'Noto Sans KR',sans-serif;line-height:1.6;overflow-x:hidden;}
+
+/* HEADER */
+header{position:relative;padding:22px 16px 18px;text-align:center;overflow:hidden;background:linear-gradient(180deg,#050c09 0%,#091a13 100%);border-bottom:1px solid var(--bd2);}
+header::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 90% 60% at 50% -10%,rgba(61,255,176,.08),transparent 65%);pointer-events:none;}
+.h-kicker{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:5px;color:var(--g);text-transform:uppercase;margin-bottom:7px;opacity:.8;}
+header h1{font-family:'Outfit',sans-serif;font-weight:900;font-size:clamp(20px,5vw,34px);color:var(--w);letter-spacing:-1px;line-height:1.15;}
+header h1 .acc{color:var(--g);}
+.h-desc{margin-top:8px;font-size:12px;color:var(--m);}
+.h-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:12px;}
+.hchip{font-family:'Space Mono',monospace;font-size:9px;padding:3px 11px;border-radius:20px;border:1px solid;letter-spacing:.5px;}
+
+/* TABS */
+.tab-bar{display:flex;overflow-x:auto;border-bottom:1px solid var(--bd);max-width:1000px;margin:0 auto;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tb{flex-shrink:0;padding:12px 14px;font-family:'Outfit',sans-serif;font-size:11.5px;font-weight:700;color:var(--m);background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.tb:hover{color:var(--w);}
+.tb.active{color:var(--g);border-bottom-color:var(--g);}
+.tb-n{font-family:'Space Mono',monospace;font-size:8.5px;opacity:.6;margin-right:4px;}
+
+/* SECTION */
+.sec{display:none;max-width:1000px;margin:0 auto;padding:20px 13px 50px;}
+.sec.active{display:block;}
+
+/* GRP */
+.grp{margin-bottom:26px;}
+.grp-hd{display:flex;align-items:center;gap:9px;margin-bottom:13px;padding-bottom:9px;border-bottom:1px solid var(--bd);}
+.grp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.grp-title{font-family:'Outfit',sans-serif;font-weight:800;font-size:14px;color:var(--w);}
+.grp-ko{font-size:10.5px;color:var(--m);margin-left:3px;font-weight:400;font-family:'Space Mono',monospace;}
+.grp-cnt{margin-left:auto;font-family:'Space Mono',monospace;font-size:9.5px;color:var(--m);background:var(--s3);border:1px solid var(--bd);border-radius:10px;padding:2px 8px;}
+
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:11px;}
+.card{background:var(--s2);border:1px solid var(--bd);border-radius:11px;padding:13px 14px;transition:border-color .18s,transform .14s;}
+.card:hover{border-color:var(--bd2);transform:translateY(-1px);}
+.c-term{font-family:'Space Mono',monospace;font-size:12.5px;font-weight:700;color:var(--w);margin-bottom:2px;}
+.c-ko{font-size:10.5px;color:var(--m);margin-bottom:8px;}
+.c-func{font-size:11.5px;color:var(--t);line-height:1.55;margin-bottom:9px;}
+.c-ex{border-left:3px solid;border-radius:0 6px 6px 0;padding:8px 10px;font-size:12px;line-height:1.7;color:var(--w);background:var(--s3);}
+.c-ref{font-size:10px;color:var(--m);margin-top:6px;font-style:italic;line-height:1.45;}
+
+/* HIGHLIGHTS */
+.hl{font-weight:700;font-family:'Space Mono',monospace;font-size:11.5px;padding:1px 4px;border-radius:3px;}
+.hg{color:var(--g);background:var(--g-dim);}
+.hb{color:var(--b);background:var(--b-dim);}
+.hr{color:var(--r);background:var(--r-dim);}
+.hy{color:var(--y);background:var(--y-dim);}
+.hp{color:var(--p);background:var(--p-dim);}
+.ho{color:var(--o);background:var(--o-dim);}
+.ht{color:var(--teal);background:var(--teal-dim);}
+.hpk{color:var(--pink);background:var(--pink-dim);}
+.wv{text-decoration:underline wavy;text-underline-offset:3px;text-decoration-thickness:1.5px;}
+.wv-g{text-decoration-color:var(--g);}
+.wv-b{text-decoration-color:var(--b);}
+.wv-p{text-decoration-color:var(--p);}
+.wv-y{text-decoration-color:var(--y);}
+.wv-o{text-decoration-color:var(--o);}
+.wv-t{text-decoration-color:var(--teal);}
+.del{text-decoration:line-through;color:var(--m);font-size:10.5px;}
+
+/* BADGES */
+.badge{display:inline-block;font-family:'Space Mono',monospace;font-size:8.5px;padding:2px 7px;border-radius:10px;vertical-align:middle;margin-left:5px;}
+.ba{color:var(--b);background:var(--b-dim);border:1px solid rgba(91,200,255,.25);}
+.bc{color:var(--p);background:var(--p-dim);border:1px solid rgba(184,122,255,.25);}
+.bbo{color:var(--o);background:var(--o-dim);border:1px solid rgba(255,159,74,.25);}
+.bl{color:var(--teal);background:var(--teal-dim);border:1px solid rgba(56,255,232,.25);}
+
+/* INTRO BOX */
+.intro-box{background:var(--s2);border:1px solid var(--bd2);border-radius:10px;padding:12px 15px;margin-bottom:20px;font-size:12px;color:var(--m);line-height:1.65;}
+.intro-box b{color:var(--w);}
+.it{color:var(--g);font-family:'Space Mono',monospace;font-size:11px;}
+
+/* DIAGRAM */
+.diag{background:var(--s2);border:1px solid var(--bd);border-radius:11px;padding:14px;margin-bottom:18px;overflow-x:auto;}
+.diag-t{font-family:'Space Mono',monospace;font-size:9px;color:var(--m);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:11px;}
+.dr{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px;font-size:12.5px;}
+.dr:last-child{margin-bottom:0;}
+.d-box{background:var(--s3);border:1px dashed var(--bd2);border-radius:5px;padding:4px 9px;color:var(--w);font-size:12px;}
+.d-arr{color:var(--m);}
+.d-lbl{font-size:10.5px;color:var(--m);font-style:italic;}
+.d-tag{font-family:'Space Mono',monospace;font-size:9px;padding:2px 8px;border-radius:10px;}
+.ana{background:var(--b-dim);color:var(--b);}
+.cat{background:var(--p-dim);color:var(--p);}
+
+/* TABLE */
+.tw{overflow-x:auto;margin-bottom:20px;}
+.rt{width:100%;border-collapse:collapse;font-size:12px;}
+.rt th{background:var(--s3);color:var(--g);font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;padding:8px 11px;border:1px solid var(--bd);text-align:left;}
+.rt td{background:var(--s2);padding:9px 11px;border:1px solid var(--bd);vertical-align:top;line-height:1.6;}
+.rt tr:hover td{background:var(--s3);}
+.rt .tc{font-family:'Space Mono',monospace;font-weight:700;color:var(--w);white-space:nowrap;}
+.rt .kc{font-size:10.5px;color:var(--m);}
+.rt-sh{background:#091510;color:var(--g);font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1.5px;padding:7px 11px;}
+
+/* SUBST GRID */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.sc{background:var(--s2);border:1px solid var(--bd);border-radius:11px;padding:13px 15px;}
+.sc-t{font-family:'Outfit',sans-serif;font-weight:800;font-size:13px;color:var(--w);margin-bottom:3px;}
+.sc-k{font-size:10.5px;color:var(--m);margin-bottom:9px;}
+.sc-p{background:var(--s3);border-radius:6px;padding:8px 10px;font-size:11.5px;color:var(--g);font-family:'Space Mono',monospace;margin-bottom:9px;line-height:1.6;}
+.sc-e{font-size:12px;color:var(--t);line-height:1.7;}
+
+/* NUMBER DIAGRAM */
+.nd{background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin-bottom:16px;}
+.nd-t{font-family:'Space Mono',monospace;font-size:9px;color:var(--m);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.nd-row{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:8px;flex-wrap:wrap;}
+.nd-row:last-child{margin-bottom:0;}
+
+/* PARA EXAMPLES */
+.pe{background:var(--s2);border:1px solid var(--bd);border-radius:12px;margin-bottom:18px;overflow:hidden;}
+.pe-hd{background:var(--s3);padding:10px 15px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.pe-num{font-family:'Space Mono',monospace;font-size:9px;color:var(--g);background:rgba(61,255,176,.1);border:1px solid rgba(61,255,176,.22);padding:2px 9px;border-radius:20px;}
+.pe-title{font-family:'Outfit',sans-serif;font-weight:700;font-size:13px;color:var(--w);}
+.pe-topic{font-size:10.5px;color:var(--m);margin-left:auto;font-style:italic;}
+.pe-bd{padding:14px 15px 12px;}
+.pe-txt{font-size:13.5px;line-height:1.95;color:var(--w);margin-bottom:11px;}
+.pe-leg{display:flex;flex-wrap:wrap;gap:5px;padding-top:9px;border-top:1px solid var(--bd);}
+.ll{font-size:10px;padding:2px 8px;border-radius:10px;}
+
+/* CHAIN VIZ */
+.chain{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:10px 0 6px;overflow-x:auto;}
+.ch-item{background:var(--s3);border:1px solid var(--bd2);padding:5px 11px;font-size:11.5px;font-family:'Space Mono',monospace;color:var(--w);white-space:nowrap;}
+.ch-item:first-child{border-radius:7px 0 0 7px;}
+.ch-item:last-child{border-radius:0 7px 7px 0;}
+.ch-arrow{color:var(--m);font-size:11px;padding:0 2px;background:var(--s3);border-top:1px solid var(--bd2);border-bottom:1px solid var(--bd2);}
+.ch-label{font-size:9px;color:var(--m);font-family:'Space Mono',monospace;letter-spacing:.5px;margin-top:3px;margin-bottom:8px;}
+
+/* OVERVIEW MAP */
+.overview{background:var(--s2);border:1px solid var(--bd2);border-radius:14px;padding:16px;margin-bottom:24px;}
+.ov-t{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:var(--m);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px;}
+.ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:9px;}
+.ov-cell{background:var(--s3);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;}
+.ov-num{font-family:'Space Mono',monospace;font-size:9px;color:var(--m);margin-bottom:4px;}
+.ov-name{font-family:'Outfit',sans-serif;font-size:12px;font-weight:700;color:var(--w);margin-bottom:3px;}
+.ov-items{font-size:10px;color:var(--m);line-height:1.5;}
+
+@media(max-width:580px){
+  .cards{grid-template-columns:1fr;}
+  .sg{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-kicker">English Cohesion · Complete Reference</div>
+  <h1>담화 <span class="acc">결속 장치</span> 완전 정리</h1>
+  <p class="h-desc">Halliday &amp; Hasan 5대 결속 장치 + 어휘적 결속 전체 포괄</p>
+  <div class="h-chips">
+    <span class="hchip" style="color:var(--g);border-color:rgba(61,255,176,.3);background:rgba(61,255,176,.07)">① 지시어 Reference</span>
+    <span class="hchip" style="color:var(--b);border-color:rgba(91,200,255,.3);background:rgba(91,200,255,.07)">② Shell Noun</span>
+    <span class="hchip" style="color:var(--p);border-color:rgba(184,122,255,.3);background:rgba(184,122,255,.07)">③ 대체 Substitution</span>
+    <span class="hchip" style="color:var(--y);border-color:rgba(255,217,77,.3);background:rgba(255,217,77,.07)">④ 생략 Ellipsis</span>
+    <span class="hchip" style="color:var(--o);border-color:rgba(255,159,74,.3);background:rgba(255,159,74,.07)">⑤ 어휘적 결속</span>
+    <span class="hchip" style="color:var(--teal);border-color:rgba(56,255,232,.3);background:rgba(56,255,232,.07)">⑥ 예시 단락</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tb active" onclick="showTab('ref',this)"><span class="tb-n">01</span>지시어</button>
+  <button class="tb" onclick="showTab('shell',this)"><span class="tb-n">02</span>Shell Noun</button>
+  <button class="tb" onclick="showTab('subst',this)"><span class="tb-n">03</span>One / Other</button>
+  <button class="tb" onclick="showTab('ellip',this)"><span class="tb-n">04</span>생략 Ellipsis</button>
+  <button class="tb" onclick="showTab('lex',this)"><span class="tb-n">05</span>어휘적 결속</button>
+  <button class="tb" onclick="showTab('para',this)"><span class="tb-n">06</span>예시 단락</button>
+</div>
+
+
+<!-- ═══ TAB 1: 지시어 ═══ -->
+<div id="tab-ref" class="sec active">
+<div class="overview">
+  <div class="ov-t">▸ 전체 조망</div>
+  <div class="ov-grid">
+    <div class="ov-cell"><div class="ov-num">전방 조응 Anaphora</div><div class="ov-name" style="color:var(--b)">앞 내용을 가리킴</div><div class="ov-items">this/that/it/they/such/so<br>the former/the latter</div></div>
+    <div class="ov-cell"><div class="ov-num">후방 조응 Cataphora</div><div class="ov-name" style="color:var(--p)">뒤 내용을 예고</div><div class="ov-items">this is…: / it is…that<br>the following / as follows</div></div>
+    <div class="ov-cell"><div class="ov-num">정관사 결속</div><div class="ov-name" style="color:var(--y)">the의 조응 기능</div><div class="ov-items">2nd mention the<br>the + 상황 지식</div></div>
+    <div class="ov-cell"><div class="ov-num">관계사 조응</div><div class="ov-name" style="color:var(--g)">which / as</div><div class="ov-items">which (선행 절 전체 받음)<br>as (비교·동시 패턴)</div></div>
+  </div>
+</div>
+
+<div class="diag">
+  <div class="diag-t">▸ 조응 방향 다이어그램</div>
+  <div class="dr"><div class="d-box">Scientists discovered a cure.</div><div class="d-arr">→</div><span class="hl hg">This discovery</span><div class="d-lbl">changed everything.</div><span class="d-tag ana">전방 조응</span></div>
+  <div class="dr"><span class="hl hp">This is clear:</span><div class="d-arr">→</div><div class="d-box">consistent practice matters.</div><span class="d-tag cat">후방 조응</span></div>
+  <div class="dr"><div class="d-box">A dog barked.</div><div class="d-arr">→</div><span class="hl hy">The dog</span><div class="d-lbl">ran away. (정관사 결속 — 2nd mention)</div></div>
+  <div class="dr"><div class="d-box">Sales fell sharply,</div><span class="hl hb">which</span><div class="d-lbl">alarmed the board. (관계사 조응 — 절 전체 받음)</div></div>
+</div>
+
+<!-- this / that / these / those -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--g)"></div><span class="grp-title">this / that / these / those / such</span><span class="grp-ko">지시 형용사·대명사</span><span class="grp-cnt">5</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">this / these <span class="badge bbo">both</span></div><div class="c-ko">이것(들) — 가까운 지시</div>
+      <div class="c-func">바로 앞 문장·구 전체를 가리킴. 화자가 현재 논의에 가깝게 느끼는 것. 후방 조응으로 뒤 내용을 예고할 수도 있음.</div>
+      <div class="c-ex" style="border-color:var(--g)">The city banned plastics. <span class="hl hg wv wv-g">This policy</span> cut landfill waste by 40%.<div class="c-ref">↑ this policy = 앞 문장 전체</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">that / those <span class="badge ba">anaphora</span></div><div class="c-ko">그것(들) — 먼 지시 / 거리감</div>
+      <div class="c-func">심리적으로 거리를 두거나 이미 지난 것을 가리킴. 화자가 동의하지 않는 타인의 주장에 "that view"를 쓰는 것이 전형적.</div>
+      <div class="c-ex" style="border-color:var(--b)">Some call for total censorship. <span class="hl hb">That view</span> ignores free expression.<br><span style="color:var(--m);font-size:11px">cf. This view (= 화자 자신의 입장일 때)</span></div>
+    </div>
+    <div class="card" style="border-color:rgba(184,122,255,.22)">
+      <div class="c-term">such <span class="badge ba">anaphora</span></div><div class="c-ko">그러한 (종류·성질)</div>
+      <div class="c-func">앞에서 언급된 특성·유형을 받아 같은 범주임을 강조. "such + 명사"로 앞 내용의 성격을 요약·일반화. 격식체에서 빈번.</div>
+      <div class="c-ex" style="border-color:var(--p)">Workers clocked 70-hour weeks. <span class="hl hp wv wv-p">Such overwork</span> is unsustainable.<div class="c-ref">↑ such overwork = "70-hour weeks" 요약</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">this vs. it <span class="badge bbo">비교</span></div><div class="c-ko">앞 명제를 받을 때의 뉘앙스 차이</div>
+      <div class="c-func"><b style="color:var(--g)">this</b> = 새 논의의 출발점으로 강조적 도입.<br><b style="color:var(--b)">it</b> = 조용하게 앞 내용을 이어받음.</div>
+      <div class="c-ex" style="border-color:var(--y)">Temperatures hit a record high. <span class="hl hg">This</span> alarmed scientists.<br>Temperatures hit a record high. <span class="hl hb">It</span> was the hottest since 1880.</div>
+    </div>
+  </div>
+</div>
+
+<!-- it / they / so -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--b)"></div><span class="grp-title">it / they / them / their / so</span><span class="grp-ko">인칭·명제 대명사</span><span class="grp-cnt">5</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">it (명제 조응) <span class="badge bbo">both</span></div><div class="c-ko">앞 문장 전체를 명제로 받음</div>
+      <div class="c-func">① 앞 사건·상황 전체를 받음 (가주어 it과 구별!)<br>② 후방 조응: "It is … that …" 강조 구문</div>
+      <div class="c-ex" style="border-color:var(--b)">The launch was delayed. <span class="hl hb">It</span> proved wise in hindsight.<div class="c-ref">↑ It = 출시 연기라는 결정 전체</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">they / them / their <span class="badge ba">anaphora</span></div><div class="c-ko">복수 명사·집단</div>
+      <div class="c-func">복수 명사를 받음. 사람·사물 모두 가능. 현대 영어에서 단수 부정칭("someone … they")으로도 쓰임.</div>
+      <div class="c-ex" style="border-color:var(--b)">Small businesses drive local economies. <span class="hl hb">They</span> employ over 60% of the workforce, and <span class="hl hb">their</span> survival is critical.</div>
+    </div>
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">so <span class="badge ba">anaphora</span></div><div class="c-ko">명제 대체 — 앞 절 전체를 한 단어로</div>
+      <div class="c-func">"think/believe/say/hope/do/if so" 형태로 앞 명제를 단어 하나로 대체. 격식·비격식 모두 사용.</div>
+      <div class="c-ex" style="border-color:var(--g)">Experts predict a recovery. If <span class="hl hg">so</span>, unemployment should fall. He says it will work, and I believe <span class="hl hg">so</span> too.<div class="c-ref">↑ so = "the economy will recover"</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">not (명제 부정 대체) <span class="badge ba">anaphora</span></div><div class="c-ko">앞 명제의 부정을 한 단어로</div>
+      <div class="c-func">"I think not / I hope not / if not" — so의 부정 짝. 앞 명제를 부정하는 내용을 단어 하나로 대체.</div>
+      <div class="c-ex" style="border-color:var(--g)">Will they agree? I think <span class="hl hg">not</span>. If <span class="hl hg">not</span>, we need a fallback plan.<div class="c-ref">↑ not = "they will not agree"</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- the former / the latter + which/as -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--y)"></div><span class="grp-title">the former / the latter &nbsp;·&nbsp; which / as &nbsp;·&nbsp; 정관사 the</span><span class="grp-ko">격식 지시 + 관계사 조응 + 정관사</span><span class="grp-cnt">6</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">the former … the latter</div><div class="c-ko">전자 … 후자 (반드시 2개 항목 뒤)</div>
+      <div class="c-func">두 항목 제시 후 각각을 받아 대비·설명. 학술 격식체의 핵심. 셋 이상에는 사용 불가.</div>
+      <div class="c-ex" style="border-color:var(--y)">Determinism vs. free will: <span class="hl hy">the former</span> holds all events are fixed; <span class="hl hy">the latter</span> insists humans make genuine choices.</div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">the same <span class="badge ba">anaphora</span></div><div class="c-ko">동일한 것 / 같은 행위</div>
+      <div class="c-func">앞 행위·사물과 동일함을 나타냄. "do the same / the same + 명사"로 반복 없이 동일성 표현.</div>
+      <div class="c-ex" style="border-color:var(--y)">Japan cut emissions 30% in a decade. Other nations should do <span class="hl hy">the same</span>.</div>
+    </div>
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">which (비제한적) <span class="badge ba">anaphora</span></div><div class="c-ko">앞 절 전체를 받는 관계사</div>
+      <div class="c-func">콤마 + which는 앞 절(명제 전체)을 선행사로 받음. 이 기능은 "which"가 단순히 명사 수식이 아니라 <b>담화 결속 장치</b>로 기능하는 것.</div>
+      <div class="c-ex" style="border-color:var(--g)">The merger was cancelled, <span class="hl hg">which</span> surprised analysts.<div class="c-ref">↑ which = "the merger was cancelled" 전체 절</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">as (조응적) <span class="badge bbo">both</span></div><div class="c-ko">앞/뒤 내용과 일치함을 나타내는 as</div>
+      <div class="c-func">"as + 동사" / "as mentioned above" / "as shown below" — 앞이나 뒤 내용과의 조응 관계를 명시적으로 표시.</div>
+      <div class="c-ex" style="border-color:var(--g)"><span class="hl hg">As argued above</span>, regulation alone is insufficient.<br><span class="hl hg">As we shall see</span>, the data tell a different story. <span class="badge bc">cataphora</span></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">정관사 the — 2nd mention <span class="badge ba">anaphora</span></div><div class="c-ko">두 번째 언급의 the</div>
+      <div class="c-func">처음 언급 시 a/an, 이후 the. "the"는 "우리가 앞서 공유한 지식"을 전제함 — 이것 자체가 결속 장치.</div>
+      <div class="c-ex" style="border-color:var(--y)">A researcher presented <u>a study</u>. <span class="hl hy">The study</span> had significant flaws.<div class="c-ref">↑ the study = 앞서 언급된 그 연구</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">the + 상황 지식 <span class="badge bl">situational</span></div><div class="c-ko">상황 맥락에서 유일하게 특정되는 것</div>
+      <div class="c-func">텍스트에서 언급하지 않았어도 상황상 유일한 것에 the 사용. 문화·상식적 전제를 공유함으로써 독자와 결속.</div>
+      <div class="c-ex" style="border-color:var(--y)">He walked into the room and looked at <span class="hl hy">the ceiling</span>.<div class="c-ref">↑ the ceiling = 앞서 언급 없어도 방에 하나뿐인 천장</div></div>
+    </div>
+  </div>
+</div>
+</div><!-- /tab-ref -->
+
+
+<!-- ═══ TAB 2: SHELL NOUN ═══ -->
+<div id="tab-shell" class="sec">
+<div class="intro-box">
+  <b>Shell Noun (포장 명사)</b>란 앞·뒤 문장의 내용 전체를 하나의 명사구로 포장하는 명사입니다.<br>
+  <span class="it">this/that/the + Shell Noun</span> 조합. 단순히 앞 내용을 받는 것을 넘어 <b>화자의 평가·해석</b>을 함께 담습니다.<br>
+  핵심: Shell Noun의 선택 자체가 화자가 앞 내용을 어떻게 평가하는지를 드러냅니다.
+  <br><br>
+  <span style="color:var(--r)">problem / concern / irony</span> = 부정적 평가 &nbsp;|&nbsp;
+  <span style="color:var(--g)">finding / achievement / insight</span> = 긍정적 평가 &nbsp;|&nbsp;
+  <span style="color:var(--b)">trend / phenomenon / shift</span> = 중립 서술
+</div>
+
+<div class="diag">
+  <div class="diag-t">▸ Shell Noun의 두 방향</div>
+  <div class="dr"><div class="d-box">Rates are rising sharply.</div><div class="d-arr">→</div><span class="hl hg">This trend</span><div class="d-lbl">worries economists.</div><span class="d-tag ana">전방 조응</span></div>
+  <div class="dr"><span class="hl hp">The problem is this:</span><div class="d-arr">→</div><div class="d-box">no one takes responsibility.</div><span class="d-tag cat">후방 조응</span></div>
+</div>
+
+<div class="tw">
+<table class="rt">
+<thead><tr><th>Shell Noun</th><th>한국어</th><th>평가 방향</th><th>예문</th></tr></thead>
+<tbody>
+<tr><td colspan="4" class="rt-sh">▸ 문제·도전류 (Problem Type)</td></tr>
+<tr><td class="tc">problem<br><span class="badge bbo" style="margin-left:0;margin-top:2px">both</span></td><td class="kc">문제점</td><td><span style="color:var(--r)">부정</span></td><td>The app crashes offline. <span class="hl hr">This problem</span> has not been fixed in three updates.</td></tr>
+<tr><td class="tc">challenge</td><td class="kc">도전·난제</td><td><span style="color:var(--o)">완곡 부정</span></td><td>Retraining staff is costly. <span class="hl ho">This challenge</span> is formidable but not insurmountable.</td></tr>
+<tr><td class="tc">difficulty</td><td class="kc">어려움</td><td><span style="color:var(--r)">부정</span></td><td>Refugees lack documentation. <span class="hl hr">This difficulty</span> bars them from public services.</td></tr>
+<tr><td class="tc">issue</td><td class="kc">사안·쟁점</td><td><span style="color:var(--b)">중립</span></td><td>Privacy rules vary widely. <span class="hl hb">This issue</span> has prompted calls for global standards.</td></tr>
+<tr><td class="tc">concern</td><td class="kc">우려</td><td><span style="color:var(--r)">부정·감정적</span></td><td>Youth unemployment hit 25%. <span class="hl hr">This concern</span> was raised repeatedly in parliament.</td></tr>
+<tr><td class="tc">obstacle / barrier</td><td class="kc">장애물</td><td><span style="color:var(--r)">부정</span></td><td>High setup costs remain. <span class="hl hr">This barrier</span> prevents low-income communities from adopting the practice.</td></tr>
+<tr><td colspan="4" class="rt-sh">▸ 사실·정보류 (Fact/Information Type)</td></tr>
+<tr><td class="tc">fact <span class="badge ba" style="margin-left:0">ana</span></td><td class="kc">사실</td><td><span style="color:var(--g)">중립→긍정 강조</span></td><td>The earth has warmed 1.2°C since 1850. <span class="hl hg">This fact</span> is beyond scientific dispute.</td></tr>
+<tr><td class="tc">finding</td><td class="kc">연구 발견</td><td><span style="color:var(--b)">중립</span></td><td>Sleep-deprived students scored 30% lower. <span class="hl hb">This finding</span> challenges productivity models.</td></tr>
+<tr><td class="tc">evidence</td><td class="kc">증거</td><td><span style="color:var(--g)">논증 강화</span></td><td>Crime fell 40% after the policy change. <span class="hl hg">This evidence</span> undermines punitive policing.</td></tr>
+<tr><td class="tc">claim / argument</td><td class="kc">주장</td><td><span style="color:var(--b)">중립 (동의 불문)</span></td><td>Some insist austerity promotes growth. <span class="hl hb">This claim</span> has been widely challenged.</td></tr>
+<tr><td class="tc">statement</td><td class="kc">진술·발언</td><td><span style="color:var(--b)">중립</span></td><td>The minister vowed taxes would not rise. <span class="hl hb">This statement</span> contradicted budget forecasts.</td></tr>
+<tr><td class="tc">statistic / figure</td><td class="kc">통계·수치</td><td><span style="color:var(--b)">중립</span></td><td>300 million jobs may be automated. <span class="hl hb">This figure</span> has provoked intense debate.</td></tr>
+<tr><td colspan="4" class="rt-sh">▸ 개념·아이디어류 (Idea/Concept Type)</td></tr>
+<tr><td class="tc">idea / notion <span class="badge bbo" style="margin-left:0">both</span></td><td class="kc">개념·생각</td><td><span style="color:var(--b)">중립</span></td><td>We could gamify the curriculum. <span class="hl hb">This idea</span> has been tested in Finland.</td></tr>
+<tr><td class="tc">view / belief</td><td class="kc">견해·믿음</td><td><span style="color:var(--b)">중립</span></td><td>Many hold growth always reduces poverty. <span class="hl hb">This view</span> ignores distribution.</td></tr>
+<tr><td class="tc">principle / theory</td><td class="kc">원리·이론</td><td><span style="color:var(--b)">중립</span></td><td>People prefer certain over probabilistic gains. <span class="hl hb">This principle</span> is called loss aversion.</td></tr>
+<tr><td class="tc">assumption</td><td class="kc">가정·전제</td><td><span style="color:var(--r)">비판적 드러냄</span></td><td>The model assumes rational actors. <span class="hl hr">This assumption</span> breaks down in real markets.</td></tr>
+<tr><td class="tc">insight</td><td class="kc">통찰</td><td><span style="color:var(--g)">긍정</span></td><td>The study revealed a hidden correlation. <span class="hl hg">This insight</span> opens new avenues for research.</td></tr>
+<tr><td colspan="4" class="rt-sh">▸ 결과·영향류 (Result/Effect Type)</td></tr>
+<tr><td class="tc">result / outcome <span class="badge ba" style="margin-left:0">ana</span></td><td class="kc">결과</td><td><span style="color:var(--b)">중립</span></td><td>The vaccine was rolled out nationwide. <span class="hl hb">This outcome</span> exceeded all projections.</td></tr>
+<tr><td class="tc">consequence</td><td class="kc">결과 (부정적)</td><td><span style="color:var(--r)">부정</span></td><td>The dam was built without review. <span class="hl hr">This consequence</span> devastated ecosystems.</td></tr>
+<tr><td class="tc">effect / impact</td><td class="kc">영향·효과</td><td><span style="color:var(--b)">중립</span></td><td>Screen time doubled in lockdown. <span class="hl hb">This effect</span> persisted after restrictions lifted.</td></tr>
+<tr><td class="tc">trend</td><td class="kc">추세</td><td><span style="color:var(--b)">중립</span></td><td>Remote work rose 300% since 2019. <span class="hl hb">This trend</span> shows no sign of reversing.</td></tr>
+<tr><td class="tc">paradox / irony</td><td class="kc">역설·아이러니</td><td><span style="color:var(--o)">수사적·비판적</span></td><td>The wealthiest nation spends least on health per capita. <span class="hl ho">This paradox</span> has puzzled policymakers for decades.</td></tr>
+<tr><td colspan="4" class="rt-sh">▸ 방법·접근류 (Approach/Method Type)</td></tr>
+<tr><td class="tc">approach / method <span class="badge bbo" style="margin-left:0">both</span></td><td class="kc">접근법·방법</td><td><span style="color:var(--g)">긍정 함의</span></td><td>Finland replaced testing with project-based assessment. <span class="hl hg">This approach</span> improved engagement.</td></tr>
+<tr><td class="tc">strategy / policy</td><td class="kc">전략·정책</td><td><span style="color:var(--b)">중립</span></td><td>The government capped rent at 2%. <span class="hl hb">This policy</span> has been both praised and criticised.</td></tr>
+<tr><td class="tc">practice</td><td class="kc">관행·실천</td><td><span style="color:var(--r)">비판적 함의</span></td><td>Firms still pay men more for equal work. <span class="hl hr">This practice</span> violates both ethics and the law.</td></tr>
+<tr><td class="tc">solution</td><td class="kc">해결책</td><td><span style="color:var(--g)">긍정</span></td><td>Urban farming could supply fresh produce locally. <span class="hl hg">This solution</span> is promising but unproven at scale.</td></tr>
+<tr><td colspan="4" class="rt-sh">▸ 상황·변화류 (Situation/Change Type)</td></tr>
+<tr><td class="tc">situation / case <span class="badge ba" style="margin-left:0">ana</span></td><td class="kc">상황·경우</td><td><span style="color:var(--b)">중립</span></td><td>The supply chain was disrupted by floods. In <span class="hl hb">this situation</span>, just-in-time delivery proved fragile.</td></tr>
+<tr><td class="tc">phenomenon</td><td class="kc">현상</td><td><span style="color:var(--b)">분석적·중립</span></td><td>Young voters distrust mainstream parties. <span class="hl hb">This phenomenon</span> is observed across Europe.</td></tr>
+<tr><td class="tc">development / shift</td><td class="kc">변화·전환</td><td><span style="color:var(--o)">극적 변화 강조</span></td><td>AI began writing publishable papers independently. <span class="hl ho">This development</span> forced universities to rethink assessment.</td></tr>
+<tr><td class="tc">pattern</td><td class="kc">패턴·양상</td><td><span style="color:var(--b)">중립·분석적</span></td><td>Each crisis was followed by regulatory tightening. <span class="hl hb">This pattern</span> has repeated across three decades.</td></tr>
+</tbody>
+</table>
+</div>
+</div><!-- /tab-shell -->
+
+
+<!-- ═══ TAB 3: ONE / OTHER ═══ -->
+<div id="tab-subst" class="sec">
+<div class="intro-box">
+  <b>대체 표현(Substitution)</b>이란 앞서 나온 명사를 반복하는 대신 <b style="color:var(--p)">one / ones / the other / another / others</b> 등으로 교체해 결속을 유지하는 장치입니다.<br>
+  지시어가 "같은 것"을 가리킨다면, 대체 표현은 <b>같은 범주의 다른 개체</b>를 가리킵니다.
+</div>
+<div class="nd">
+  <div class="nd-t">▸ 수량별 패턴 선택</div>
+  <div class="nd-row"><span style="color:var(--m);font-size:12px">전체 2개:</span><span class="hl hg">one</span><span style="color:var(--m)">…</span><span class="hl hg">the other</span></div>
+  <div class="nd-row"><span style="color:var(--m);font-size:12px">전체 3개:</span><span class="hl hg">one</span><span style="color:var(--m)">…</span><span class="hl hb">another</span><span style="color:var(--m)">…</span><span class="hl hy">the other</span></div>
+  <div class="nd-row"><span style="color:var(--m);font-size:12px">전체 여럿:</span><span class="hl hg">some</span><span style="color:var(--m)">…</span><span class="hl hp">others</span><span style="color:var(--m)">(불특정)</span><span style="color:var(--m)">/</span><span class="hl hy">the others</span><span style="color:var(--m)">(나머지 전부)</span></div>
+  <div class="nd-row"><span style="color:var(--m);font-size:12px">추가 하나:</span><span class="hl hb">another</span><span style="color:var(--m)">(단독)</span></div>
+</div>
+<div class="sg">
+  <div class="sc"><div class="sc-t">one … the other</div><div class="sc-k">둘 중 하나 … 나머지 하나 (전체 2)</div><div class="sc-p">There are two paths. <span class="hl hg">One</span> is safe but slow; <span class="hl hg">the other</span> is fast but risky.</div><div class="sc-e">She speaks two languages. <span class="hl hg">One</span> is Korean; <span class="hl hg">the other</span> is Arabic.<br><span style="color:var(--m);font-size:11px">⚠️ 전체 2개일 때만 "the other" 단독 사용 가능</span></div></div>
+  <div class="sc"><div class="sc-t">one … another … the other</div><div class="sc-k">셋 중 첫째…둘째…마지막 (전체 3)</div><div class="sc-p"><span class="hl hg">One</span> cause is cost, <span class="hl hb">another</span> is time, and <span class="hl hy">the other</span> is safety.</div><div class="sc-e">The project had three phases. <span class="hl hg">One</span> covered research, <span class="hl hb">another</span> design, and <span class="hl hy">the other</span> implementation.</div></div>
+  <div class="sc"><div class="sc-t">some … others</div><div class="sc-k">일부 … 나머지 일부 (불특정)</div><div class="sc-p"><span class="hl hg">Some</span> students excel in exams; <span class="hl hp">others</span> do better in coursework.</div><div class="sc-e"><span class="hl hg">Some</span> nations embraced the treaty; <span class="hl hp">others</span> rejected it outright.<br><span style="color:var(--m);font-size:11px">others = 범위 미특정</span></div></div>
+  <div class="sc"><div class="sc-t">some … the others</div><div class="sc-k">일부 … 나머지 전부 (한정)</div><div class="sc-p"><span class="hl hg">Some</span> files were corrupted; <span class="hl hy">the others</span> were recovered.</div><div class="sc-e">Ten candidates applied. <span class="hl hg">Some</span> qualified; <span class="hl hy">the others</span> were rejected immediately.<br><span style="color:var(--m);font-size:11px">the others = 나머지 전원 (범위 한정)</span></div></div>
+  <div class="sc"><div class="sc-t">another (단독)</div><div class="sc-k">또 다른 하나 — 추가 항목</div><div class="sc-p">Cost is one factor. <span class="hl hb">Another</span> is convenience.</div><div class="sc-e">Climate change threatens biodiversity. <span class="hl hb">Another</span> threat is habitat loss caused by urban sprawl.</div></div>
+  <div class="sc"><div class="sc-t">one / ones (명사 대체)</div><div class="sc-k">같은 종류의 새 개체</div><div class="sc-p">I need a pen. Do you have <span class="hl hp">one</span>?<br>→ one = a pen (같은 종류, 다른 개체)</div><div class="sc-e">The old rules were replaced by stricter <span class="hl hp">ones</span>.<br><span style="color:var(--m);font-size:11px">cf. I found it. (it = 동일 개체)</span></div></div>
+  <div class="sc"><div class="sc-t">both / either / neither</div><div class="sc-k">두 항목 수량 대체</div><div class="sc-p">Policy has economic and social sides. <span class="hl hy">Both</span> must be addressed.<br><span class="hl ho">Neither</span> option is workable.</div><div class="sc-e">Two routes exist. You can take <span class="hl hy">either</span> — travel times are identical.</div></div>
+  <div class="sc"><div class="sc-t">all / none / each</div><div class="sc-k">셋 이상 수량 대체</div><div class="sc-p">Three proposals were submitted. <span class="hl hy">All</span> were rejected. <span class="hl hy">Each</span> had a fundamental flaw.</div><div class="sc-e"><span class="hl hy">None</span> of the solutions offered a workable path forward.</div></div>
+</div>
+</div><!-- /tab-subst -->
+
+
+<!-- ═══ TAB 4: ELLIPSIS 생략 ═══ -->
+<div id="tab-ellip" class="sec">
+<div class="intro-box">
+  <b>생략(Ellipsis)</b>이란 앞 내용에서 이미 알 수 있는 요소를 생략하는 결속 장치입니다. 생략된 요소는 맥락에서 복원(recover)할 수 있어야 하며, 그 복원 관계 자체가 텍스트를 결속시킵니다.<br>
+  크게 <span class="it">명사 생략 / 동사 생략 / 절 생략</span> 세 종류로 나뉩니다. <b>생략 ≠ 단순 탈락</b> — 반드시 맥락에서 복원 가능해야 합니다.
+</div>
+
+<!-- 명사 생략 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--g)"></div><span class="grp-title">명사 생략 (Nominal Ellipsis)</span><span class="grp-ko">명사구의 핵어 생략</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">한정사 + Ø</div><div class="c-ko">명사 핵어 생략 — 가장 기본적 유형</div>
+      <div class="c-func">앞서 나온 명사를 생략하고 한정사(the, this, that, both, all, each 등)만 남김. "one/ones"와의 차이: ellipsis는 아무것도 쓰지 않고, substitution은 one으로 대체.</div>
+      <div class="c-ex" style="border-color:var(--g)">Which report do you want — the printed one or the digital <span class="hl hg">Ø</span>?<br>= the digital <span class="del">report</span><div class="c-ref">↑ Ø = 생략된 "report"</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">수량어 + Ø</div><div class="c-ko">수량 표현 뒤 명사 생략</div>
+      <div class="c-func">some, any, all, both, several, many, a few 등의 수량어 뒤에서 앞 명사가 생략.</div>
+      <div class="c-ex" style="border-color:var(--g)">Many students enrolled, but only a few <span class="hl hg">Ø</span> passed.<br>= a few <span class="del">students</span><div class="c-ref">↑ context에서 students 복원 가능</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">형용사 + Ø (서술 위치)</div><div class="c-ko">비교·선택 맥락에서 명사 생략</div>
+      <div class="c-func">비교 문장이나 선택 상황에서 비교 대상 명사가 생략됨. "the + 비교급" 구문에서 자주 나타남.</div>
+      <div class="c-ex" style="border-color:var(--g)">They offered two rooms. We took the larger <span class="hl hg">Ø</span>.<br>= the larger <span class="del">room</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 동사 생략 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--b)"></div><span class="grp-title">동사 생략 (Verbal Ellipsis)</span><span class="grp-ko">조동사만 남기고 본동사·보어 생략</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">조동사 + Ø</div><div class="c-ko">가장 흔한 동사 생략 패턴</div>
+      <div class="c-func">can/could/will/would/should/may/might/must + Ø. 본동사와 그 이하 전체를 생략하고 조동사만 남김.</div>
+      <div class="c-ex" style="border-color:var(--b)">"Can you drive?" — "Yes, I <span class="hl hb">can</span> <span class="hl hb">Ø</span>."<br>= I can <span class="del">drive</span><br><br>He didn't want to leave, but she <span class="hl hb">did</span> <span class="hl hb">Ø</span>.<br>= she did <span class="del">want to leave</span></div>
+    </div>
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">have/has/had + Ø</div><div class="c-ko">완료형 조동사 뒤 생략</div>
+      <div class="c-func">현재완료·과거완료에서 have/has/had만 남기고 과거분사 이하 생략.</div>
+      <div class="c-ex" style="border-color:var(--b)">"Have you read it?" — "Yes, I <span class="hl hb">have</span> <span class="hl hb">Ø</span>."<br>= I have <span class="del">read it</span><br><br>He said he would finish, and he <span class="hl hb">has</span> <span class="hl hb">Ø</span>.</div>
+    </div>
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">do / does / did + Ø</div><div class="c-ko">do-대리동사 + 생략</div>
+      <div class="c-func">일반동사 생략 시 do/does/did가 대리동사 역할. 앞 동사구 전체를 받음.</div>
+      <div class="c-ex" style="border-color:var(--b)">She practises daily, and so <span class="hl hb">do</span> I <span class="hl hb">Ø</span>.<br>= I practise daily<br><br>He runs fast, and she <span class="hl hb">does</span> too <span class="hl hb">Ø</span>.</div>
+    </div>
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">be + Ø</div><div class="c-ko">be동사 뒤 보어·분사 생략</div>
+      <div class="c-func">be동사만 남기고 보어 혹은 현재·과거분사 이하를 생략.</div>
+      <div class="c-ex" style="border-color:var(--b)">She was nervous, and he <span class="hl hb">was</span> too <span class="hl hb">Ø</span>.<br>= he was <span class="del">nervous</span> too<br><br>The work is done, or at least it should <span class="hl hb">be</span> <span class="hl hb">Ø</span>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- to-부정사 생략 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--p)"></div><span class="grp-title">to-부정사 생략 (To-infinitive Ellipsis)</span><span class="grp-ko">to만 남기고 동사원형 이하 생략</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(184,122,255,.22)">
+      <div class="c-term">… to Ø (bare to)</div><div class="c-ko">"to" 뒤 동사원형 이하 전체 생략</div>
+      <div class="c-func">앞 절의 to-부정사 내용을 받을 때 to만 남기고 뒤 내용 생략. 특히 want/need/plan/hope/be able to/have to 뒤에서 자주.</div>
+      <div class="c-ex" style="border-color:var(--p)">"Did you finish the report?" — "I tried <span class="hl hp">to</span> <span class="hl hp">Ø</span>."<br>= I tried <span class="del">to finish the report</span><br><br>She can swim now, though she didn't used <span class="hl hp">to</span> <span class="hl hp">Ø</span>.</div>
+    </div>
+    <div class="card" style="border-color:rgba(184,122,255,.22)">
+      <div class="c-term">want / need / have + to Ø</div><div class="c-ko">의지·필요 표현 뒤 생략</div>
+      <div class="c-func">want to, need to, have to, be supposed to 뒤에서 앞 동사구 생략. to만 남음.</div>
+      <div class="c-ex" style="border-color:var(--p)">You don't have to apologise, but I'd like you <span class="hl hp">to</span> <span class="hl hp">Ø</span>.<br>= to <span class="del">apologise</span><br><br>He was told to leave the room, and he had <span class="hl hp">to</span> <span class="hl hp">Ø</span>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 절 생략 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--y)"></div><span class="grp-title">절 생략 (Clausal Ellipsis)</span><span class="grp-ko">절 전체 또는 주절을 생략</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">so / not (절 대체)</div><div class="c-ko">앞 절 전체를 so/not으로 대체</div>
+      <div class="c-func">think/hope/believe/expect/suppose/say/do + so/not. 앞 절 전체를 so(긍정 명제) 또는 not(부정 명제)으로 압축. <b>엄밀히는 substitution이지만 기능은 생략과 동일.</b></div>
+      <div class="c-ex" style="border-color:var(--y)">Will prices rise? Analysts think <span class="hl hy">so</span> / think <span class="hl hy">not</span>.<br>= think <span class="del">prices will rise</span> / will not rise<br><br>"Is it raining?" — "I believe <span class="hl hy">so</span>."</div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">if so / if not</div><div class="c-ko">조건절에서 앞 명제를 받음</div>
+      <div class="c-func">앞 문장 전체를 조건의 내용으로 받아 if so(앞이 사실이라면) / if not(앞이 사실이 아니라면)으로 압축.</div>
+      <div class="c-ex" style="border-color:var(--y)">The project may be delayed. <span class="hl hy">If so</span>, we must revise the budget.<br>Candidates may withdraw voluntarily. <span class="hl hy">If not</span>, the committee will remove them.</div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">질문-응답 생략</div><div class="c-ko">응답에서 질문의 반복 부분 생략</div>
+      <div class="c-func">Q&A 구조에서 응답이 질문 내용을 반복하지 않고 초점 부분만 남김. 대화·인터뷰 분석에서 중요.</div>
+      <div class="c-ex" style="border-color:var(--y)">"When did she leave?" — "<span class="hl hy">Yesterday</span> <span class="hl hy">Ø</span>."<br>= She left <span class="del">yesterday</span><br><br>"Who solved it?" — "<span class="hl hy">Maria</span> <span class="hl hy">Ø</span>." = <span class="del">Maria solved it</span></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">비교절 생략</div><div class="c-ko">than/as 뒤에서 반복 요소 생략</div>
+      <div class="c-func">비교 구문(than/as)에서 앞 절과 동일한 요소가 생략. 영어 비교 구문의 핵심 패턴.</div>
+      <div class="c-ex" style="border-color:var(--y)">She works harder than he <span class="hl hy">does</span> <span class="hl hy">Ø</span>.<br>= than he <span class="del">works</span><br><br>The new model is faster than the old one <span class="hl hy">was</span> <span class="hl hy">Ø</span>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- do so / do it / do that -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--o)"></div><span class="grp-title">do so / do it / do that — 동사구 대체</span><span class="grp-ko">Verbal Substitution</span></div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(255,159,74,.22)">
+      <div class="c-term">do so</div><div class="c-ko">앞 동사구 전체 대체 (격식·중립)</div>
+      <div class="c-func">앞에서 언급된 행위 전체를 받음. 격식체에서 선호. 주어가 달라도 같은 행위를 지칭.</div>
+      <div class="c-ex" style="border-color:var(--o)">Employees are encouraged to report errors. Those who <span class="hl ho">do so</span> will not face punishment.<div class="c-ref">↑ do so = report errors</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,159,74,.22)">
+      <div class="c-term">do it / do this / do that</div><div class="c-ko">앞 행위 대체 (구어적·강조적)</div>
+      <div class="c-func">do so보다 구어적. "do it" = 그것을 하다 / "do this" = 이것을 하다 (화자 근접) / "do that" = 그것을 하다 (거리감).</div>
+      <div class="c-ex" style="border-color:var(--o)">She finished the marathon in under four hours. Few athletes can <span class="hl ho">do that</span>.<br><span style="color:var(--m);font-size:11px">do that = finish a marathon in under four hours</span></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,159,74,.22)">
+      <div class="c-term">do so vs. do it 비교</div><div class="c-ko">격식도·거리감 차이</div>
+      <div class="c-func"><b style="color:var(--o)">do so</b> = 격식적, 문어적, 감정 중립<br><b style="color:var(--y)">do it</b> = 구어적, 능동적, 개인적<br><b style="color:var(--b)">do that</b> = 거리감, 종종 경탄·부정적 뉘앙스</div>
+      <div class="c-ex" style="border-color:var(--o)">Citizens may vote by post. Those wishing to <span class="hl ho">do so</span> must register by Friday. <span style="color:var(--m)">(격식)</span><br>Just ask — anyone can <span class="hl hy">do it</span>. <span style="color:var(--m)">(구어)</span></div>
+    </div>
+  </div>
+</div>
+</div><!-- /tab-ellip -->
+
+
+<!-- ═══ TAB 5: 어휘적 결속 ═══ -->
+<div id="tab-lex" class="sec">
+<div class="intro-box">
+  <b>어휘적 결속(Lexical Cohesion)</b>은 단어 선택을 통해 텍스트를 묶는 장치입니다. 연결사나 대명사 없이도 어휘들이 서로를 <b>의미적으로 연결</b>합니다.<br>
+  <span class="it">Reiteration(반복)</span>과 <span class="it">Collocation(연어)</span> 두 유형으로 나뉩니다. 실제 독해·쓰기에서 가장 은밀하게 작동하는 결속 장치입니다.
+</div>
+
+<!-- 반복 계열 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--g)"></div><span class="grp-title">반복 계열 Reiteration</span><span class="grp-ko">같은 의미 영역의 단어들로 연결</span></div>
+  <div class="cards">
+
+    <div class="card" style="border-color:rgba(61,255,176,.22)">
+      <div class="c-term">① 동일 반복 (Repetition)</div><div class="c-ko">같은 단어를 그대로 반복</div>
+      <div class="c-func">강조·리듬·논증 일관성을 위해 같은 단어를 반복. 기술 글쓰기·법률 문서·학술 글쓰기에서 의도적 반복은 오히려 명확성을 높임.</div>
+      <div class="c-ex" style="border-color:var(--g)">The study examined <span class="hl hg wv wv-g">poverty</span>. <span class="hl hg wv wv-g">Poverty</span>, as the researchers defined it, meant earning below $2.15 a day. <span class="hl hg wv wv-g">Poverty</span> of this scale affects 700 million people.<div class="c-ref">↑ "poverty" 반복 = 논증 초점 일관성 유지</div></div>
+    </div>
+
+    <div class="card" style="border-color:rgba(91,200,255,.22)">
+      <div class="c-term">② 유의어 (Synonymy)</div><div class="c-ko">같은 의미의 다른 단어</div>
+      <div class="c-func">정확한 동의어는 드묾. 대부분 근사 유의어(near-synonym). 반복을 피하면서 미묘하게 다른 뉘앙스를 추가하는 기능도 함.</div>
+      <div class="c-ex" style="border-color:var(--b)">The government introduced new <span class="hl hb wv wv-b">regulations</span>. These <span class="hl hb">rules</span> require firms to disclose emissions. The new <span class="hl hb">legislation</span> took effect in January.<div class="c-ref">↑ regulations → rules → legislation (같은 의미 영역, 점점 격식적)</div></div>
+    </div>
+
+    <div class="card" style="border-color:rgba(184,122,255,.22)">
+      <div class="c-term">③ 반의어 (Antonymy)</div><div class="c-ko">반대 의미로 대조적 결속</div>
+      <div class="c-func">반의 관계 단어들이 대조를 통해 결속 창출. 단순 반대어(rich/poor) 외에도 역의어(buy/sell), 등급 반대어(hot/cold)가 포함.</div>
+      <div class="c-ex" style="border-color:var(--p)">The <span class="hl hp wv wv-p">rich</span> accumulated assets; the <span class="hl hp wv wv-p">poor</span> lost theirs. The gap between <span class="hl hp">wealth</span> and <span class="hl hp">deprivation</span> reached historic levels.<div class="c-ref">↑ rich↔poor / wealth↔deprivation 대조 결속</div></div>
+    </div>
+
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">④ 상위어 (Superordinate)</div><div class="c-ko">하위 개념 → 상위 개념으로 포괄</div>
+      <div class="c-func">구체적 단어 뒤에 그것을 포함하는 상위 범주 단어를 사용. 독자에게 분류 체계를 알려주는 기능도 함.</div>
+      <div class="c-ex" style="border-color:var(--y)">The clinic treated <span class="hl hy wv wv-y">cancer, diabetes, and heart disease</span>. These <span class="hl hy">conditions</span> account for 70% of global deaths.<div class="c-ref">↑ cancer/diabetes/heart disease → conditions (상위어)</div></div>
+    </div>
+
+    <div class="card" style="border-color:rgba(255,159,74,.22)">
+      <div class="c-term">⑤ 하위어 (Hyponymy)</div><div class="c-ko">상위 개념 → 하위 구체 항목으로 세분</div>
+      <div class="c-func">상위어 제시 후 구체 항목들로 세분. 예시(for example)와 다르게, 어휘 관계 자체로 결속이 만들어짐.</div>
+      <div class="c-ex" style="border-color:var(--o)">Three <span class="hl ho wv wv-o">renewable energy sources</span> dominate the market: <span class="hl ho">solar, wind, and hydroelectric</span> power each grew by double digits last year.<div class="c-ref">↑ renewable energy sources → solar/wind/hydroelectric (하위어)</div></div>
+    </div>
+
+    <div class="card" style="border-color:rgba(56,255,232,.22)">
+      <div class="c-term">⑥ 부분어 (Meronymy)</div><div class="c-ko">전체 → 부분 관계</div>
+      <div class="c-func">전체(whole)와 그 구성 부분(part) 사이의 어휘 관계. 기술 설명문·과학 글쓰기에서 특히 중요.</div>
+      <div class="c-ex" style="border-color:var(--teal)">The <span class="hl ht wv wv-t">cell</span> is the basic unit of life. The <span class="hl ht">nucleus</span> contains DNA, the <span class="hl ht">mitochondria</span> produce energy, and the <span class="hl ht">membrane</span> regulates passage.<div class="c-ref">↑ cell (전체) → nucleus / mitochondria / membrane (부분)</div></div>
+    </div>
+
+    <div class="card" style="border-color:rgba(255,126,179,.22)">
+      <div class="c-term">⑦ 일반어 (General Word)</div><div class="c-ko">모든 것을 받을 수 있는 의미가 넓은 단어</div>
+      <div class="c-func">thing, fact, case, point, matter, issue, way, sort, kind, place, person — 앞 내용을 받되 구체적 성격을 부여하지 않음. Shell Noun의 최소 버전.</div>
+      <div class="c-ex" style="border-color:var(--pink)">The policy failed to account for regional differences, rural-urban divides, and income inequality. All three <span class="hl hpk">things</span> were raised in the committee report.<div class="c-ref">↑ things = 앞 세 가지 문제 전체를 느슨하게 받음</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- 어휘 사슬 시각화 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--b)"></div><span class="grp-title">어휘 사슬 (Lexical Chain)</span><span class="grp-ko">같은 의미 영역 단어들의 연쇄가 주제를 유지</span></div>
+  <div class="diag">
+    <div class="diag-t">▸ "학습"을 주제로 한 어휘 사슬 예시</div>
+    <div style="margin-bottom:10px">
+      <div class="chain">
+        <div class="ch-item" style="background:rgba(61,255,176,.12);border-color:rgba(61,255,176,.3);color:var(--g)">study</div>
+        <div class="ch-arrow">→</div>
+        <div class="ch-item">practice</div>
+        <div class="ch-arrow">→</div>
+        <div class="ch-item">skill</div>
+        <div class="ch-arrow">→</div>
+        <div class="ch-item">mastery</div>
+        <div class="ch-arrow">→</div>
+        <div class="ch-item">expertise</div>
+        <div class="ch-arrow">→</div>
+        <div class="ch-item">proficiency</div>
+      </div>
+      <div class="ch-label">유의어 사슬 — 단어가 바뀌지만 "학습 과정"이라는 주제 유지</div>
+    </div>
+    <div>
+      <div class="chain">
+        <div class="ch-item" style="background:rgba(255,217,77,.12);border-color:rgba(255,217,77,.3);color:var(--y)">education</div>
+        <div class="ch-arrow">↓</div>
+        <div class="ch-item">school</div>
+        <div class="ch-arrow">+</div>
+        <div class="ch-item">teacher</div>
+        <div class="ch-arrow">+</div>
+        <div class="ch-item">curriculum</div>
+        <div class="ch-arrow">+</div>
+        <div class="ch-item">examination</div>
+      </div>
+      <div class="ch-label">하위어 + 부분어 사슬 — education의 구성 요소들이 연쇄</div>
+    </div>
+  </div>
+</div>
+
+<!-- 연어 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--y)"></div><span class="grp-title">연어 (Collocation)</span><span class="grp-ko">자주 함께 쓰이는 단어 쌍이 만드는 결속</span></div>
+  <div class="intro-box" style="margin-bottom:14px">
+    연어란 두 단어가 습관적으로 함께 나타나는 경향입니다. 텍스트에서 연어 관계 단어들이 흩어져 있어도 독자는 무의식적으로 이 단어들을 같은 주제로 묶습니다.
+  </div>
+  <div class="cards">
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">명사 + 동사 연어</div><div class="c-ko">특정 명사와 어울리는 동사</div>
+      <div class="c-func">단어들이 콜로케이션 관계일 때, 한 단어가 나오면 다른 단어를 기대하게 만들어 결속.</div>
+      <div class="c-ex" style="border-color:var(--y)">The fire <span class="hl hy">broke out</span> at midnight. Firefighters <span class="hl hy">contained</span> the <span class="hl hy">blaze</span> by dawn. The building was <span class="hl hy">gutted</span>.<div class="c-ref">↑ fire / broke out / blaze / contained / gutted = 화재 연어 사슬</div></div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">주제별 연어 사슬</div><div class="c-ko">특정 주제 도메인의 단어 묶음</div>
+      <div class="c-func">경제·의학·법률 등 각 도메인에는 특유의 연어 묶음이 있으며, 이 묶음이 텍스트에 흩어져 있을 때 독자는 같은 주제로 인식.</div>
+      <div class="c-ex" style="border-color:var(--y)"><b style="color:var(--y)">경제 도메인:</b> <span class="hl hy">GDP / inflation / recession / fiscal / monetary / deficit / surplus</span><br>이 단어들이 한 텍스트에 나타나면 연어 결속으로 "경제" 주제를 유지.</div>
+    </div>
+    <div class="card" style="border-color:rgba(255,217,77,.22)">
+      <div class="c-term">연어 vs. 결속력</div><div class="c-ko">연어는 왜 결속 장치인가?</div>
+      <div class="c-func">독자는 특정 단어를 보면 관련 연어 단어들을 기대(predict)함. 이 예측이 충족될 때 텍스트는 자연스럽게 읽히고 결속력이 느껴짐. 예측이 깨지면 incoherence 발생.</div>
+      <div class="c-ex" style="border-color:var(--y)"><b style="color:var(--g)">자연스러움:</b> The <span class="hl hg">patient</span> was <span class="hl hg">prescribed</span> <span class="hl hg">medication</span> after the <span class="hl hg">diagnosis</span>.<br><b style="color:var(--r)">어색함:</b> The patient was given a bicycle after the diagnosis. <span style="color:var(--m);font-size:11px">(연어 기대 위반)</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 어휘적 결속 vs. 문법적 결속 요약 -->
+<div class="grp">
+  <div class="grp-hd"><div class="grp-dot" style="background:var(--o)"></div><span class="grp-title">전체 결속 장치 총정리 요약표</span><span class="grp-ko">Halliday &amp; Hasan 5대 체계</span></div>
+  <div class="tw">
+  <table class="rt">
+  <thead><tr><th>유형</th><th>하위 분류</th><th>핵심 장치</th><th>이 파일에서</th></tr></thead>
+  <tbody>
+  <tr><td class="tc" style="color:var(--g)">Reference<br>지시</td><td>인칭 / 지시 / 비교</td><td>it, this, that, they, the former/latter, which, as, the (2nd mention)</td><td>탭 01 지시어</td></tr>
+  <tr><td class="tc" style="color:var(--p)">Substitution<br>대체</td><td>명사 대체 / 동사 대체 / 절 대체</td><td>one/ones, do so/do it, so/not</td><td>탭 03 One/Other<br>탭 04 Ellipsis (so/not)</td></tr>
+  <tr><td class="tc" style="color:var(--y)">Ellipsis<br>생략</td><td>명사 생략 / 동사 생략 / 절 생략 / to-생략</td><td>조동사+Ø, to Ø, 비교절 Ø</td><td>탭 04 생략</td></tr>
+  <tr><td class="tc" style="color:var(--b)">Conjunction<br>연결사</td><td>첨가 / 대조 / 인과 / 시간 / 비유…</td><td>however, furthermore, therefore, similarly…</td><td>별도 연결사 파일</td></tr>
+  <tr><td class="tc" style="color:var(--o)">Lexical Cohesion<br>어휘적 결속</td><td>Reiteration / Collocation</td><td>반복·유의어·반의어·상위어·하위어·부분어·일반어·연어</td><td>탭 05 어휘적 결속</td></tr>
+  <tr><td class="tc" style="color:var(--teal)">Shell Noun<br>(포장 명사)</td><td>Reference + Evaluation의 혼합</td><td>problem, finding, trend, approach, paradox…</td><td>탭 02 Shell Noun</td></tr>
+  </tbody>
+  </table>
+  </div>
+</div>
+</div><!-- /tab-lex -->
+
+
+<!-- ═══ TAB 6: 예시 단락 ═══ -->
+<div id="tab-para" class="sec">
+<div class="intro-box">
+  각 색깔이 어떤 결속 장치인지 확인하세요.<br>
+  <span style="color:var(--g)">■ 초록</span> = 지시어·Shell Noun &nbsp;
+  <span style="color:var(--b)">■ 파랑</span> = 대명사·연어 &nbsp;
+  <span style="color:var(--p)">■ 보라</span> = one/the other/대체 &nbsp;
+  <span style="color:var(--y)">■ 노랑</span> = former/latter·수량어 &nbsp;
+  <span style="color:var(--o)">■ 주황</span> = 생략 표시 &nbsp;
+  <span style="color:var(--teal)">■ 청록</span> = 어휘 사슬(유의어·하위어)
+</div>
+
+<!-- P1 -->
+<div class="pe">
+  <div class="pe-hd"><span class="pe-num">P1</span><span class="pe-title">지시어 집중 — this / that / it / such / which</span><span class="pe-topic">기술 의존과 인지 능력</span></div>
+  <div class="pe-bd">
+    <p class="pe-txt">
+      Researchers at Stanford found that students who used GPS navigation daily showed measurable declines in spatial reasoning after six months.
+      <span class="hl hg wv wv-g">This finding</span>
+      prompted a broader debate about the cognitive costs of outsourcing mental effort to machines,
+      <span class="hl hb wv wv-b">which</span>
+      many had previously assumed was entirely benign.
+      Some dismissed
+      <span class="hl hg">such concerns</span>
+      as technophobia, arguing that tools have always extended human capacity — writing offloaded memory just as GPS offloads navigation.
+      <span class="hl hy">That argument</span>
+      has merit, but
+      <span class="hl hb">it</span>
+      overlooks a crucial distinction:
+      <span class="hl hb">writing</span>
+      expanded what humans could do, whereas passive GPS use may atrophy a skill
+      <span class="hl hb">that</span>
+      already existed.
+      <span class="hl hg">This difference</span>
+      is not trivial. If we lose the capacity to navigate without digital assistance, we also lose a form of environmental awareness —
+      <span class="hl hg">the kind</span>
+      that connects us physically to the places we inhabit.
+      <span class="hl hg">Such awareness</span>
+      has been central to human survival for millennia, and
+      <span class="hl hb">its</span>
+      erosion deserves serious attention rather than dismissal.
+    </p>
+    <div class="pe-leg">
+      <span class="ll" style="background:rgba(61,255,176,.1);color:var(--g);border:1px solid rgba(61,255,176,.22)">■ this finding / such concerns / this difference / such awareness / the kind = Shell Noun + 지시어</span>
+      <span class="ll" style="background:rgba(91,200,255,.1);color:var(--b);border:1px solid rgba(91,200,255,.22)">■ it / its / that / which = 대명사·관계사 조응</span>
+      <span class="ll" style="background:rgba(255,217,77,.1);color:var(--y);border:1px solid rgba(255,217,77,.22)">■ that argument = that으로 거리감 표시</span>
+    </div>
+  </div>
+</div>
+
+<!-- P2 -->
+<div class="pe">
+  <div class="pe-hd"><span class="pe-num">P2</span><span class="pe-title">Shell Noun 집중 — 연속적 포장 명사로 논증 전개</span><span class="pe-topic">인공지능 규제 논쟁</span></div>
+  <div class="pe-bd">
+    <p class="pe-txt">
+      Several governments have proposed laws requiring AI companies to disclose the training data used in their models.
+      <span class="hl hg">This proposal</span>
+      has divided the technology industry.
+      Advocates argue transparency is essential for accountability; critics counter that mandatory disclosure would expose proprietary information and stifle innovation.
+      <span class="hl hg">This tension</span>
+      reflects a deeper
+      <span class="hl hg">problem</span>:
+      existing legal frameworks were designed for a world where creators could fully explain how their products worked.
+      <span class="hl hy">That assumption</span>
+      no longer holds for large language models, whose internal processes are not fully understood even by their developers.
+      <span class="hl hg">This situation</span>
+      creates a regulatory vacuum that neither traditional IP law nor consumer protection legislation is equipped to fill.
+      <span class="hl hg">The challenge</span>,
+      then, is not simply to write new rules, but to develop an entirely new conceptual
+      <span class="hl hg">framework</span>
+      — one that can accommodate opacity, scale, and rapid change simultaneously.
+      Whether governments will rise to
+      <span class="hl hg">this challenge</span>
+      in time remains an open
+      <span class="hl hg">question</span>.
+    </p>
+    <div class="pe-leg">
+      <span class="ll" style="background:rgba(61,255,176,.1);color:var(--g);border:1px solid rgba(61,255,176,.22)">■ 초록 = Shell Noun: proposal / tension / problem / situation / challenge / framework / question</span>
+      <span class="ll" style="background:rgba(255,217,77,.1);color:var(--y);border:1px solid rgba(255,217,77,.22)">■ that assumption = that으로 비판적 거리감</span>
+    </div>
+  </div>
+</div>
+
+<!-- P3 -->
+<div class="pe">
+  <div class="pe-hd"><span class="pe-num">P3</span><span class="pe-title">one / the other / another / some / others — 대체 표현 집중</span><span class="pe-topic">교육 철학의 두 흐름</span></div>
+  <div class="pe-bd">
+    <p class="pe-txt">
+      Two fundamentally different philosophies compete for dominance in contemporary education.
+      <span class="hl hp">One</span>
+      treats knowledge as a fixed body of content that students must absorb and reproduce — a model called instructivism.
+      <span class="hl hp">The other</span>
+      views learning as active construction through exploration and reflection — the approach known as constructivism.
+      <span class="hl hy">Each</span>
+      has genuine strengths.
+      <span class="hl hy">The former</span>
+      ensures a common knowledge base and is easier to assess reliably at scale;
+      <span class="hl hy">the latter</span>
+      develops critical thinking and the capacity to learn independently — skills more important in a world where information is freely abundant.
+      In practice, most successful systems do not choose
+      <span class="hl hy">either</span>
+      exclusively but draw on
+      <span class="hl hy">both</span>.
+      <span class="hl hp">Some</span>
+      subjects lend themselves to direct instruction — mathematics, grammar, basic science facts;
+      <span class="hl hp">others</span>
+      — history, literature, ethics — reward open inquiry more than rote learning.
+      Recognising which approach suits which context is itself
+      <span class="hl hg">the kind of pedagogical wisdom</span>
+      that no single theory can fully provide.
+    </p>
+    <div class="pe-leg">
+      <span class="ll" style="background:rgba(184,122,255,.1);color:var(--p);border:1px solid rgba(184,122,255,.22)">■ 보라 = one/the other/some/others</span>
+      <span class="ll" style="background:rgba(255,217,77,.1);color:var(--y);border:1px solid rgba(255,217,77,.22)">■ 노랑 = the former/the latter/each/either/both</span>
+      <span class="ll" style="background:rgba(61,255,176,.1);color:var(--g);border:1px solid rgba(61,255,176,.22)">■ 초록 = Shell Noun: the kind of pedagogical wisdom</span>
+    </div>
+  </div>
+</div>
+
+<!-- P4: ELLIPSIS 집중 -->
+<div class="pe">
+  <div class="pe-hd"><span class="pe-num">P4</span><span class="pe-title">생략 집중 — 동사 생략 / to-생략 / so·not / do so</span><span class="pe-topic">기후 협약에 대한 국가별 반응 (대화·논증 혼합)</span></div>
+  <div class="pe-bd">
+    <p class="pe-txt">
+      The treaty required all signatory nations to cut emissions by 45% before 2035.
+      Most agreed to
+      <span class="hl ho">do so</span>,
+      though few provided credible plans for how they would
+      <span class="hl ho">Ø</span>.
+      <span class="hl ho">[= cut emissions by 45%]</span>
+      Some analysts believed the targets were achievable; others did
+      <span class="hl ho">not</span>
+      <span class="hl ho">Ø</span>.
+      <span class="hl ho">[= did not believe so]</span>
+      The largest emitters signed the agreement — or claimed to have
+      <span class="hl ho">Ø</span>
+      <span class="hl ho">[= claimed to have signed]</span>
+      — but independent monitors found that several had not actually
+      <span class="hl ho">Ø</span>
+      <span class="hl ho">[= not signed / not cut emissions]</span>
+      implemented any binding measures.
+      When asked whether the treaty would succeed, the chair of the monitoring body replied carefully: "It might
+      <span class="hl ho">Ø</span>."
+      <span class="hl ho">[= might succeed]</span>
+      Those nations that committed early are finding it easier to
+      <span class="hl ho">Ø</span>
+      <span class="hl ho">[= commit / cut emissions]</span>
+      than those that waited and then felt compelled to
+      <span class="hl ho">Ø</span>.
+      <span class="hl ho">[= felt compelled to commit]</span>
+      The lesson is clear: nations that choose to act can
+      <span class="hl ho">Ø</span>;
+      those that choose not to
+      <span class="hl ho">Ø</span>
+      will bear the consequences.
+    </p>
+    <div class="pe-leg">
+      <span class="ll" style="background:rgba(255,159,74,.1);color:var(--o);border:1px solid rgba(255,159,74,.22)">■ 주황 = 생략 지점 (Ø) 및 do so / not / 조동사+Ø / to Ø</span>
+      <span style="font-size:10px;color:var(--m);padding:2px 0">→ [회색 대괄호]는 복원된 생략 내용을 표시 (실제 텍스트에는 없음)</span>
+    </div>
+  </div>
+</div>
+
+<!-- P5: 어휘 사슬 집중 -->
+<div class="pe">
+  <div class="pe-hd"><span class="pe-num">P5</span><span class="pe-title">어휘적 결속 집중 — 유의어 사슬 + 상위어/하위어 + 연어</span><span class="pe-topic">의료 시스템의 위기</span></div>
+  <div class="pe-bd">
+    <p class="pe-txt">
+      <span class="hl ht wv wv-t">Hospitals</span>
+      across the region are under unprecedented strain.
+      <span class="hl ht">Emergency departments</span>
+      face waiting times of up to twelve hours, while
+      <span class="hl ht">wards</span>
+      operate at 120% capacity and
+      <span class="hl ht">intensive care units</span>
+      have no available beds.
+      <span class="hl hg wv wv-g">This crisis</span>
+      within
+      <span class="hl ht">healthcare</span>
+      is not sudden: decades of
+      <span class="hl hb wv wv-b">underfunding</span>
+      have left the
+      <span class="hl ht">health service</span>
+      without the
+      <span class="hl hb">staff</span>,
+      <span class="hl hb">equipment</span>,
+      and
+      <span class="hl hb">infrastructure</span>
+      it needs.
+      <span class="hl hb">Nurses</span>
+      and
+      <span class="hl hb">doctors</span>
+      are
+      <span class="hl hb">burning out</span>
+      at record rates;
+      <span class="hl hb">patients</span>
+      are
+      <span class="hl hb">deteriorating</span>
+      on waiting lists;
+      <span class="hl hb">ambulances</span>
+      are
+      <span class="hl hb">queuing</span>
+      outside facilities that cannot
+      <span class="hl hb">admit</span>
+      them.
+      <span class="hl hg">This breakdown</span>
+      of basic
+      <span class="hl ht">medical care</span>
+      threatens not just
+      <span class="hl hb">individual patients</span>
+      but public confidence in the entire
+      <span class="hl ht">system</span>.
+      Without urgent
+      <span class="hl hpk wv wv-o">investment</span>
+      and a credible long-term
+      <span class="hl hpk">plan</span>,
+      the
+      <span class="hl ht">service</span>
+      risks
+      <span class="hl hb">collapse</span>
+      — a prospect that should concern every
+      <span class="hl hb">citizen</span>,
+      not only those currently
+      <span class="hl hb">ill</span>.
+    </p>
+    <div class="pe-leg">
+      <span class="ll" style="background:rgba(56,255,232,.1);color:var(--teal);border:1px solid rgba(56,255,232,.22)">■ 청록 = 어휘 사슬 (hospitals → emergency departments → wards → ICU → healthcare → health service → medical care → system → service)</span>
+      <span class="ll" style="background:rgba(91,200,255,.1);color:var(--b);border:1px solid rgba(91,200,255,.22)">■ 파랑 = 의료 연어 사슬 (nurses, doctors, patients, burning out, deteriorating, admit, collapse)</span>
+      <span class="ll" style="background:rgba(61,255,176,.1);color:var(--g);border:1px solid rgba(61,255,176,.22)">■ 초록 = Shell Noun (this crisis, this breakdown)</span>
+      <span class="ll" style="background:rgba(255,126,179,.1);color:var(--pink);border:1px solid rgba(255,126,179,.22)">■ 분홍 = 일반어 (plan, investment)</span>
+    </div>
+  </div>
+</div>
+
+<!-- P6: 종합 -->
+<div class="pe">
+  <div class="pe-hd"><span class="pe-num">P6</span><span class="pe-title">전 결속 장치 종합 단락</span><span class="pe-topic">도시화와 공동체 해체</span></div>
+  <div class="pe-bd">
+    <p class="pe-txt">
+      Over the past century, the proportion of the global population living in cities rose from under 20% to over 55%.
+      <span class="hl hg wv wv-g">This shift</span>
+      brought enormous economic gains —
+      <span class="hl ht wv wv-t">higher incomes</span>,
+      better access to
+      <span class="hl ht">healthcare</span>,
+      and greater
+      <span class="hl ht">occupational diversity</span>.
+      Yet
+      <span class="hl hb">it</span>
+      has also carried significant social costs.
+      <span class="hl hp">One</span>
+      is the erosion of extended family networks that once provided informal care and psychological support.
+      <span class="hl hp">Another</span>
+      is the dissolution of
+      <span class="hl ht">neighbourhood</span>
+      cohesion: residents of large
+      <span class="hl ht">cities</span>
+      are less likely to know their
+      <span class="hl ht">neighbours</span>,
+      participate in
+      <span class="hl ht">civic</span>
+      associations, or trust local
+      <span class="hl ht">institutions</span>.
+      <span class="hl hg">This phenomenon</span>,
+      which sociologists call "community fragmentation", is not inevitable —
+      <span class="hl hp">some</span>
+      <span class="hl ht">cities</span>
+      have successfully built social infrastructure that fosters belonging even at scale.
+      <span class="hl hp">Others</span>
+      have allowed market forces to dictate land use, producing landscapes of isolated towers where
+      <span class="hl hg">such community-building</span>
+      is structurally impossible.
+      <span class="hl hg">The difference</span>
+      lies not in city size but in political will:
+      those
+      <span class="hl ht">cities</span>
+      that invest in shared
+      <span class="hl ht">public space</span>
+      consistently outperform those that do
+      <span class="hl ho">not</span>
+      <span class="hl ho">Ø</span>
+      <span class="hl ho">[= invest in shared public space]</span>
+      on almost every measure of resident wellbeing.
+      All of
+      <span class="hl hy">this</span>
+      points to one conclusion: the quality of urban life is not determined by size or density, but by design.
+    </p>
+    <div class="pe-leg">
+      <span class="ll" style="background:rgba(61,255,176,.1);color:var(--g);border:1px solid rgba(61,255,176,.22)">■ 초록 = Shell Noun: this shift / this phenomenon / such community-building / the difference</span>
+      <span class="ll" style="background:rgba(91,200,255,.1);color:var(--b);border:1px solid rgba(91,200,255,.22)">■ 파랑 = 대명사: it</span>
+      <span class="ll" style="background:rgba(184,122,255,.1);color:var(--p);border:1px solid rgba(184,122,255,.22)">■ 보라 = one / another / some / others</span>
+      <span class="ll" style="background:rgba(56,255,232,.1);color:var(--teal);border:1px solid rgba(56,255,232,.22)">■ 청록 = 어휘 사슬: cities/neighbourhood/neighbours/civic/institutions/public space</span>
+      <span class="ll" style="background:rgba(255,159,74,.1);color:var(--o);border:1px solid rgba(255,159,74,.22)">■ 주황 = 생략: do not Ø</span>
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab-para -->
+
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:document.querySelector('.tab-bar').offsetTop-4,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
